@@ -29,11 +29,32 @@ export interface Project {
   role: string[]
   stack: string[]
   link?: string
+  repo?: string
   body: string[]
   size: 'large' | 'small'
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'pulsecsv',
+    title: 'PulseCSV',
+    context: 'Data analytics web app',
+    category: 'Self-serve CSV analytics',
+    year: '2026',
+    cover: '/images/pulsecsv.jpg',
+    tint: '#e3e9f4',
+    summary: 'A browser-based CSV analytics dashboard for instant data profiling, outlier detection, pivot charts and Excel-ready exports.',
+    role: ['Front-end development', 'Data profiling engine', 'Visualization'],
+    stack: ['React.js', 'JavaScript', 'Tailwind CSS', 'GSAP', 'HTML', 'CSS'],
+    link: 'https://pulse-csv.vercel.app',
+    repo: 'https://github.com/LOSTSOUL2104/pulseCSV',
+    body: [
+      'PulseCSV turns any raw Excel CSV export into an interactive analytics studio right inside the browser — with zero backend, so sensitive datasets never leave the user’s computer.',
+      'A custom pure JavaScript parser handles quoted fields, line endings, missing-value tokens and automatic type inference across numeric, date, categorical and text columns. The profiling engine computes completeness, duplicate rows, descriptive statistics, Pearson correlations, period-over-period deltas and IQR-based outliers in real time.',
+      'Every visualization is hand-coded in SVG and CSS with GSAP transitions: click-to-cross-filter bar charts, time-series trend lines with hover tooltips, histograms and a correlation heatmap. Cleaned CSVs and summary profiles export directly back to Microsoft Excel, alongside a print-to-PDF report view.',
+    ],
+    size: 'large',
+  },
   {
     slug: 'propertease',
     title: 'PropertEase',
@@ -69,7 +90,7 @@ export const projects: Project[] = [
       'React Three Fiber and Drei handle the scene and lighting, and the model takes colour accents from the section it sits in. GSAP scroll animation moves the phone, the copy and the highlight videos at different speeds.',
       'The rest of the page follows the same idea: a hero, feature cards, a how-it-works section and a carousel for highlight videos, all built in React with Tailwind CSS.',
     ],
-    size: 'large',
+    size: 'small',
   },
   {
     slug: 'clothing-store',
@@ -106,24 +127,6 @@ export const projects: Project[] = [
       'A healthcare web app split into two sides: a client app for users and a server that handles accounts, doctors and uploaded files.',
       'Accounts are protected with JSON Web Tokens, and passwords are hashed with bcrypt before they reach the database. Separate user and doctor routes keep each role pointed at the data it needs.',
       'The API is built with Express and Mongoose, with CORS and environment-based configuration. Multer handles file uploads for profile and document images.',
-    ],
-    size: 'small',
-  },
-  {
-    slug: 'notes-app',
-    title: 'Notes App',
-    context: 'Front-end project',
-    category: 'Productivity app',
-    year: '2024',
-    cover: '/images/notes.png',
-    tint: '#efe4d8',
-    summary: 'A small, fast notes app to write, find and keep important information.',
-    role: ['Front-end development', 'UI design'],
-    stack: ['React', 'Vite', 'CSS', 'react-icons'],
-    link: 'https://github.com/LOSTSOUL2104/Notes-App',
-    body: [
-      'Notes App is a simple place to store notes and small pieces of information you do not want to forget.',
-      'You can add a note, read it in a list and search across what you have written. I kept the code small and readable: a few components, plain React state, and icons from react-icons.',
     ],
     size: 'small',
   },

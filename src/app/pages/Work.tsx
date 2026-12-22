@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 
 import { bySlug, projects } from '../../data/site'
@@ -7,9 +8,52 @@ import { Lines, Parallax, Reveal } from '../components/motion'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
+interface LatestCommit {
+  message: string
+  date: string
+  url: string
+}
+
+function parseGitHubRepo(repoUrl?: string) {
+  if (!repoUrl) return null
+  const match = repoUrl.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git|\/)?$/i)
+  return match ? match[1] : null
+}
+
 export function Work() {
   const { slug } = useParams()
   const project = slug ? bySlug(slug) : undefined
+  const [latestCommit, setLatestCommit] = useState<LatestCommit | null>(null)
+  const repoPath = parseGitHubRepo(project?.repo)
+
+  useEffect(() => {
+    setLatestCommit(null)
+    if (!repoPath) return
+    let active = true
+    fetch(`https://api.github.com/repos/${repoPath}/commits?per_page=1`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !Array.isArray(data) || !data[0]?.commit) return
+        const rawMsg = String(data[0].commit.message ?? '').split('\n')[0]
+        const rawDate = data[0].commit.author?.date
+        if (!rawMsg || !rawDate) return
+        const formatted = new Date(rawDate).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+        setLatestCommit({
+          message: rawMsg,
+          date: formatted,
+          url: String(data[0].html_url ?? project?.repo ?? ''),
+        })
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [repoPath, project?.repo])
+
   if (!project) return <Navigate to="/" replace />
   const index = projects.findIndex((p) => p.slug === project.slug)
   const next = projects[(index + 1) % projects.length]
@@ -52,12 +96,33 @@ export function Work() {
                 <dd className="mt-1 text-fg">{value}</dd>
               </div>
             ))}
-            {project.link && (
+            {(project.link || project.repo) && (
               <div className="border-t border-line pt-3">
-                <a href={project.link} className="link-draw inline-flex items-center gap-1 font-medium">
-                  View project
-                  <ArrowUpRight className="size-4" />
-                </a>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {project.link && (
+                    <a href={project.link} target="_blank" rel="noreferrer" className="link-draw inline-flex items-center gap-1 font-medium">
+                      {project.repo ? 'Live site' : 'View project'}
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  )}
+                  {project.repo && (
+                    <a href={project.repo} target="_blank" rel="noreferrer" className="link-draw inline-flex items-center gap-1 font-medium">
+                      GitHub
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+            {latestCommit && (
+              <div className="border-t border-line pt-3">
+                <dt className="text-muted">Latest GitHub update</dt>
+                <dd className="mt-1 text-fg">
+                  <a href={latestCommit.url} target="_blank" rel="noreferrer" className="hover:underline">
+                    {latestCommit.message}
+                  </a>
+                  <span className="mt-0.5 block text-[12.5px] text-muted">{latestCommit.date}</span>
+                </dd>
               </div>
             )}
           </dl>
