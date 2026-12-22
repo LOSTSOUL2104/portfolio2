@@ -1,17 +1,12 @@
 import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
-import { useRef, type ReactNode } from 'react'
+import { useRef } from 'react'
 
 import { cx } from '../lib/cx'
 
-const ease = [0.22, 1, 0.36, 1] as const
+const ease = [0.22, 1, 0.36, 1]
 
-/**
- * Lines of text that rise out of a mask, one after another. The wrapper is
- * what gets observed: a line translated out of its overflow-hidden mask has
- * no visible area, so observing the line itself would never fire.
- */
-export function Lines({ lines, className, delay = 0, as: Tag = 'h1' }: { lines: ReactNode[]; className?: string; delay?: number; as?: 'h1' | 'h2' | 'p' }) {
-  const ref = useRef<HTMLHeadingElement>(null)
+export function Lines({ lines, className, delay = 0, as: Tag = 'h1' }) {
+  const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px -5% 0px' })
   return (
     <Tag ref={ref} className={className}>
@@ -26,7 +21,7 @@ export function Lines({ lines, className, delay = 0, as: Tag = 'h1' }: { lines: 
   )
 }
 
-export function Reveal({ children, delay = 0, className, y = 24 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
+export function Reveal({ children, delay = 0, className, y = 24 }) {
   return (
     <motion.div
       className={className}
@@ -40,9 +35,8 @@ export function Reveal({ children, delay = 0, className, y = 24 }: { children: R
   )
 }
 
-/** An image that drifts slightly slower than the page while it scrolls past. */
-export function Parallax({ src, alt, className, strength = 8 }: { src: string; alt: string; className?: string; strength?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
+export function Parallax({ src, alt, className, strength = 8 }) {
+  const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [`-${strength}%`, `${strength}%`])
   return (
@@ -52,9 +46,8 @@ export function Parallax({ src, alt, className, strength = 8 }: { src: string; a
   )
 }
 
-/** A button that leans toward the cursor. */
-export function Magnetic({ children, className, strength = 0.3 }: { children: ReactNode; className?: string; strength?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
+export function Magnetic({ children, className, strength = 0.3 }) {
+  const ref = useRef(null)
   const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 18, mass: 0.4 })
   const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 18, mass: 0.4 })
   return (

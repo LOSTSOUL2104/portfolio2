@@ -17,24 +17,7 @@ export const site = {
   marquee: ['Front-end development', 'React', 'Full-stack', 'Three.js', 'Tailwind CSS', 'MongoDB'],
 }
 
-export interface Project {
-  slug: string
-  title: string
-  context: string
-  category: string
-  year: string
-  cover: string
-  tint: string
-  summary: string
-  role: string[]
-  stack: string[]
-  link?: string
-  repo?: string
-  body: string[]
-  size: 'large' | 'small'
-}
-
-export const projects: Project[] = [
+export const projects = [
   {
     slug: 'pulsecsv',
     title: 'PulseCSV',
@@ -150,7 +133,7 @@ export const projects: Project[] = [
   },
 ]
 
-export const bySlug = (slug: string) => projects.find((p) => p.slug === slug)
+export const bySlug = (slug) => projects.find((p) => p.slug === slug)
 
 export const services = [
   {

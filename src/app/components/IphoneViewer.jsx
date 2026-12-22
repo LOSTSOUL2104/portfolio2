@@ -10,12 +10,12 @@ const FINISHES = [
   { id: 'blue', label: 'Blue Titanium', hex: '#53596E', swatch: '#5f6f8f', img: '/models/blue.jpg' },
   { id: 'white', label: 'White Titanium', hex: '#C9C8C2', swatch: '#e5e4df', img: '/models/white.jpg' },
   { id: 'black', label: 'Black Titanium', hex: '#454749', swatch: '#2e3033', img: '/models/black.jpg' },
-] as const
+]
 
 const SIZES = [
   { label: '6.1"', scale: 0.92 },
   { label: '6.7"', scale: 1 },
-] as const
+]
 
 // Materials preserved verbatim from the original TrinityPhone GLB config
 const EXCLUDED_MATERIALS = new Set([
@@ -29,7 +29,7 @@ const EXCLUDED_MATERIALS = new Set([
 const SCREEN_MESH_NAME = 'xXDHkMplTIDAXLN'
 
 export default function IphoneViewer() {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef(null)
   const [finishIdx, setFinishIdx] = useState(0)
   const [sizeIdx, setSizeIdx] = useState(1)
   const [autoRotate, setAutoRotate] = useState(true)
@@ -37,23 +37,22 @@ export default function IphoneViewer() {
   const [error, setError] = useState('')
 
   const stateRef = useRef({
-    materials: [] as THREE.MeshStandardMaterial[],
-    screenMesh: null as THREE.Mesh | null,
-    modelRoot: null as THREE.Group | null,
-    controls: null as OrbitControls | null,
-    camera: null as THREE.PerspectiveCamera | null,
-    textureLoader: null as THREE.TextureLoader | null,
-    textureCache: new Map<string, THREE.Texture>(),
+    materials: [],
+    screenMesh: null,
+    modelRoot: null,
+    controls: null,
+    camera: null,
+    textureLoader: null,
+    textureCache: new Map(),
     targetScale: 1,
     initialCamPos: new THREE.Vector3(0.75, 0.2, 4.15),
   })
 
-  // Mount Three.js scene once
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
 
-    let renderer: THREE.WebGLRenderer
+    let renderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
     } catch {
@@ -94,7 +93,6 @@ export default function IphoneViewer() {
     controls.autoRotateSpeed = 1.4
     stateRef.current.controls = controls
 
-    // Studio key / rim lighting matching the original showcase
     const keyLight = new THREE.DirectionalLight('#ffffff', 2.2)
     keyLight.position.set(2.5, 4, 5)
     scene.add(keyLight)
@@ -126,7 +124,6 @@ export default function IphoneViewer() {
         if (disposed) return
         const phone = gltf.scene
 
-        // Normalize bounding box to a consistent centered height of ~2.1 units
         const box = new THREE.Box3().setFromObject(phone)
         const size = box.getSize(new THREE.Vector3())
         const center = box.getCenter(new THREE.Vector3())
@@ -135,8 +132,8 @@ export default function IphoneViewer() {
         phone.scale.setScalar(scale)
         phone.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
 
-        const tintable: THREE.MeshStandardMaterial[] = []
-        const seenMat = new Set<string>()
+        const tintable = []
+        const seenMat = new Set()
 
         phone.traverse((child) => {
           if (!(child instanceof THREE.Mesh)) return
@@ -160,7 +157,6 @@ export default function IphoneViewer() {
         stateRef.current.materials = tintable
         modelRoot.add(phone)
 
-        // Apply initial finish immediately
         const initial = FINISHES[0]
         tintable.forEach((m) => {
           m.color.set(initial.hex)
@@ -179,23 +175,19 @@ export default function IphoneViewer() {
       }
     )
 
-    function applyScreenTexture(src: string) {
+    function applyScreenTexture(src) {
       const mesh = stateRef.current.screenMesh
       const loader = stateRef.current.textureLoader
       if (!mesh || !loader) return
 
-      const setMat = (tex: THREE.Texture) => {
+      const setMat = (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace
         tex.needsUpdate = true
-        if (mesh.material instanceof THREE.MeshStandardMaterial) {
-          mesh.material = new THREE.MeshStandardMaterial({
-            map: tex,
-            roughness: 0.4,
-            metalness: 0.05,
-          })
-        } else {
-          mesh.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
-        }
+        mesh.material = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.4,
+          metalness: 0.05,
+        })
       }
 
       const cached = stateRef.current.textureCache.get(src)
@@ -253,7 +245,6 @@ export default function IphoneViewer() {
     }
   }, [])
 
-  // Sync finish color + screen texture
   useEffect(() => {
     const finish = FINISHES[finishIdx]
     const s = stateRef.current
@@ -265,7 +256,7 @@ export default function IphoneViewer() {
     })
 
     if (s.screenMesh && s.textureLoader) {
-      const apply = (tex: THREE.Texture) => {
+      const apply = (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace
         const nextMat = new THREE.MeshStandardMaterial({
           map: tex,
@@ -286,12 +277,10 @@ export default function IphoneViewer() {
     }
   }, [finishIdx])
 
-  // Sync size scale
   useEffect(() => {
     stateRef.current.targetScale = SIZES[sizeIdx].scale
   }, [sizeIdx])
 
-  // Sync auto-rotate
   useEffect(() => {
     if (stateRef.current.controls) {
       stateRef.current.controls.autoRotate = autoRotate
@@ -317,13 +306,11 @@ export default function IphoneViewer() {
         </div>
       )}
 
-      {/* Top badge */}
       <div className="pointer-events-none absolute left-5 top-5 flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[12px] font-medium text-[#14171f] shadow-sm backdrop-blur-md">
         <span className="size-2 rounded-full bg-emerald-600" />
         Interactive 3D &middot; Drag to orbit, scroll to zoom
       </div>
 
-      {/* Bottom control dock */}
       <div className="absolute bottom-5 left-1/2 flex w-[calc(100%-2.5rem)] max-w-xl -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-2.5 text-[12.5px] text-[#14171f] shadow-sm backdrop-blur-md">
         <div className="flex items-center gap-2">
           {FINISHES.map((item, idx) => (
@@ -386,7 +373,6 @@ export default function IphoneViewer() {
         </div>
       </div>
 
-      {/* License attribution */}
       <a
         href="https://sketchfab.com/Polyman_3D"
         target="_blank"

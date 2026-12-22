@@ -8,15 +8,9 @@ import { Lines, Parallax, Reveal } from '../components/motion'
 
 const IphoneViewer = lazy(() => import('../components/IphoneViewer'))
 
-const ease = [0.22, 1, 0.36, 1] as const
+const ease = [0.22, 1, 0.36, 1]
 
-interface LatestCommit {
-  message: string
-  date: string
-  url: string
-}
-
-function parseGitHubRepo(repoUrl?: string) {
+function parseGitHubRepo(repoUrl) {
   if (!repoUrl) return null
   const match = repoUrl.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git|\/)?$/i)
   return match ? match[1] : null
@@ -25,7 +19,7 @@ function parseGitHubRepo(repoUrl?: string) {
 export function Work() {
   const { slug } = useParams()
   const project = slug ? bySlug(slug) : undefined
-  const [latestCommit, setLatestCommit] = useState<LatestCommit | null>(null)
+  const [latestCommit, setLatestCommit] = useState(null)
   const repoPath = parseGitHubRepo(project?.repo)
 
   useEffect(() => {

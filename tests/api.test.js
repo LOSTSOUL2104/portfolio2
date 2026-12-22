@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { GET } from '../api/health.ts'
-import { POST } from '../api/contact.ts'
+import { GET } from '../api/health.js'
+import { POST } from '../api/contact.js'
 
 test('health endpoint returns ok JSON', async () => {
   const res = await GET()

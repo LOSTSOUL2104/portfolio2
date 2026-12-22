@@ -1,7 +1,7 @@
 const MAX_BODY_BYTES = 16 * 1024
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export async function POST(request: Request) {
+export async function POST(request) {
   const contentLength = Number(request.headers.get('content-length') ?? 0)
   if (contentLength > MAX_BODY_BYTES) {
     return Response.json({ error: 'Request is too large.' }, { status: 413 })
@@ -12,12 +12,10 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Request is too large.' }, { status: 413 })
   }
 
-  let body: { name?: unknown; email?: unknown; message?: unknown } | null = null
+  let body = null
   try {
-    const parsed: unknown = JSON.parse(raw)
-    body = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as { name?: unknown; email?: unknown; message?: unknown })
-      : null
+    const parsed = JSON.parse(raw)
+    body = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null
   } catch {
     body = null
   }
@@ -30,7 +28,7 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Write a few words about the project.' }, { status: 400 })
   }
 
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
+  const env = globalThis.process?.env ?? {}
   const apiKey = env.RESEND_API_KEY
   if (!apiKey) {
     return Response.json({ ok: true, demo: true })

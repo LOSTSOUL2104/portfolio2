@@ -8,12 +8,11 @@ import { Lines, Magnetic, Parallax, Reveal } from '../components/motion'
 import { WorkCard } from '../components/WorkCard'
 import { cx } from '../lib/cx'
 
-const ease = [0.22, 1, 0.36, 1] as const
+const ease = [0.22, 1, 0.36, 1]
 
 export function Home() {
   return (
     <>
-      {/* Hero */}
       <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <HeroField />
         <div className="relative mx-auto w-full max-w-[1400px] px-5 pb-10 pt-28 sm:px-8 sm:pb-14">
@@ -32,7 +31,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* Marquee */}
       <div className="overflow-hidden border-y border-line py-5" aria-hidden>
         <ul className="font-display flex w-max animate-marquee items-center gap-10 whitespace-nowrap text-[28px] text-fg/70 sm:text-[36px]">
           {[...site.marquee, ...site.marquee].map((item, i) => (
@@ -44,7 +42,6 @@ export function Home() {
         </ul>
       </div>
 
-      {/* Work */}
       <section id="work" className="mx-auto max-w-[1400px] scroll-mt-20 px-5 pt-24 sm:px-8 sm:pt-32">
         <div className="flex items-end justify-between">
           <Lines as="h2" className="font-display text-[44px] sm:text-[64px]" lines={['Selected work']} />
@@ -57,7 +54,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* About teaser */}
       <section className="mx-auto max-w-[1400px] px-5 pt-32 sm:px-8 sm:pt-44">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
           <Reveal>
@@ -87,7 +83,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* Services */}
       <section className="mx-auto max-w-[1400px] px-5 pt-32 sm:px-8 sm:pt-44">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
           <div>
@@ -100,7 +95,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* Certifications */}
       <section className="mx-auto max-w-[1400px] px-5 pt-32 sm:px-8 sm:pt-44">
         <Credentials />
       </section>
@@ -108,9 +102,6 @@ export function Home() {
   )
 }
 
-// Slow colour fields behind the hero: the accent, a coral and a warm peach,
-// blurred and drifting, fading into the paper before the intro line. The
-// grain keeps it from reading as a flat gradient.
 function HeroField() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_60%,transparent_96%)]">

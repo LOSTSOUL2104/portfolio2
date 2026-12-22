@@ -2,12 +2,11 @@ import { motion, useMotionValue, useSpring } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 
-import type { Project } from '../../data/site'
 import { cx } from '../lib/cx'
 import { Parallax } from './motion'
 
-export function WorkCard({ project, index = 0 }: { project: Project; index?: number }) {
-  const ref = useRef<HTMLAnchorElement>(null)
+export function WorkCard({ project, index = 0 }) {
+  const ref = useRef(null)
   const [hover, setHover] = useState(false)
   const x = useSpring(useMotionValue(0), { stiffness: 300, damping: 30 })
   const y = useSpring(useMotionValue(0), { stiffness: 300, damping: 30 })

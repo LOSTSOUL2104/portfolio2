@@ -31,7 +31,7 @@ export function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const link = (to: string, label: string) => (
+  const link = (to, label) => (
     <NavLink
       key={to}
       to={to}

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 
 import { site } from '../../data/site'
 import { Lines, Magnetic, Reveal } from './motion'
@@ -8,23 +8,27 @@ import { useLocalTime } from './Nav'
 export function Footer() {
   const time = useLocalTime()
   const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const [state, setState] = useState('idle')
   const [wasDemo, setWasDemo] = useState(false)
   const [error, setError] = useState('')
 
-  async function submit(e: FormEvent) {
+  async function submit(e) {
     e.preventDefault()
     setState('sending')
     setError('')
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(form) })
-      const body = await response.json() as { error?: string; demo?: boolean }
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'Could not submit. Try again.')
       setWasDemo(Boolean(body.demo))
       setState('done')
-    } catch (error) {
+    } catch (err) {
       setState('error')
-      setError(error instanceof Error ? error.message : 'Could not submit. Try again.')
+      setError(err instanceof Error ? err.message : 'Could not submit. Try again.')
     }
   }
 
