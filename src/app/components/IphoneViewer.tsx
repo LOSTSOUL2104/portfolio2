@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
@@ -112,7 +113,11 @@ export default function IphoneViewer() {
     scene.add(modelRoot)
     stateRef.current.modelRoot = modelRoot
 
+    const dracoLoader = new DRACOLoader()
+    dracoLoader.setDecoderPath('/draco/')
+
     const gltfLoader = new GLTFLoader()
+    gltfLoader.setDRACOLoader(dracoLoader)
     let disposed = false
 
     gltfLoader.load(
@@ -165,7 +170,8 @@ export default function IphoneViewer() {
         setLoading(false)
       },
       undefined,
-      () => {
+      (err) => {
+        console.error('Failed to load iPhone GLB:', err)
         if (!disposed) {
           setError('Could not load 3D model.')
           setLoading(false)
@@ -234,6 +240,7 @@ export default function IphoneViewer() {
       disposed = true
       cancelAnimationFrame(rafId)
       resizeObserver.disconnect()
+      dracoLoader.dispose()
       controls.dispose()
       envTex.dispose()
       pmrem.dispose()
