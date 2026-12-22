@@ -9,15 +9,18 @@ export function Footer() {
   const time = useLocalTime()
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const [wasDemo, setWasDemo] = useState(false)
   const [error, setError] = useState('')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState('sending')
+    setError('')
     try {
       const response = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(form) })
-      const body = await response.json() as { error?: string }
+      const body = await response.json() as { error?: string; demo?: boolean }
       if (!response.ok) throw new Error(body.error ?? 'Could not submit. Try again.')
+      setWasDemo(Boolean(body.demo))
       setState('done')
     } catch (error) {
       setState('error')
@@ -49,12 +52,15 @@ export function Footer() {
           <Reveal delay={0.15}>
             {state === 'done' ? (
               <div className="flex h-full min-h-[320px] flex-col justify-center rounded-card bg-surface-2/60 p-8">
-                <p className="font-display text-[36px]">Thank you</p>
-                <p className="mt-2 text-[15px] text-muted">Demo complete. Your message was validated, but was not saved or sent.</p>
+                <p className="font-display text-[36px]">{wasDemo ? 'Message validated' : 'Thank you'}</p>
+                <p className="mt-2 text-[15px] text-muted">
+                  {wasDemo
+                    ? 'Email delivery is not configured yet. Please reach out directly using the email button.'
+                    : 'Your message was sent. I will get back to you soon.'}
+                </p>
               </div>
             ) : (
               <form onSubmit={submit} className="flex flex-col gap-3">
-                <p className="text-[13px] text-muted">Demo form. Messages are not saved or sent.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input required placeholder="Your name" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                   <input required type="email" placeholder="Email" className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
@@ -77,13 +83,21 @@ export function Footer() {
 
         <div className="mt-24 grid gap-8 border-t border-line pt-8 text-[14px] sm:grid-cols-3">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {site.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} className="link-draw text-muted transition-colors hover:text-fg">
-                  {s.label}
-                </a>
-              </li>
-            ))}
+            {site.socials.map((s) => {
+              const external = s.href.startsWith('http')
+              return (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noreferrer' : undefined}
+                    className="link-draw text-muted transition-colors hover:text-fg"
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
           <p className="text-faint sm:text-center">
             {site.location}, {time}

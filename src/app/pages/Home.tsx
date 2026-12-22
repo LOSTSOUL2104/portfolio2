@@ -48,7 +48,7 @@ export function Home() {
       <section id="work" className="mx-auto max-w-[1400px] scroll-mt-20 px-5 pt-24 sm:px-8 sm:pt-32">
         <div className="flex items-end justify-between">
           <Lines as="h2" className="font-display text-[44px] sm:text-[64px]" lines={['Selected work']} />
-          <Reveal className="hidden text-[14px] text-muted sm:block">{projects.length} projects, 2024 to 2025</Reveal>
+          <Reveal className="hidden text-[14px] text-muted sm:block">{projects.length} projects, 2024 to 2026</Reveal>
         </div>
         <div className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2 lg:gap-x-8 lg:gap-y-20">
           {projects.map((p, i) => (
@@ -61,7 +61,7 @@ export function Home() {
       <section className="mx-auto max-w-[1400px] px-5 pt-32 sm:px-8 sm:pt-44">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
           <Reveal>
-            <Parallax src="/images/artwork.png" alt="Abstract artwork in blue and coral" className="aspect-[3/4] max-w-[460px] rounded-image" strength={6} />
+            <Parallax src="/images/artwork.webp" alt="Abstract artwork in blue and coral" className="aspect-[3/4] max-w-[460px] rounded-image" strength={6} />
           </Reveal>
           <div className="flex flex-col justify-center">
             <Lines

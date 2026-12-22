@@ -152,19 +152,6 @@ export function Work() {
         </div>
       </div>
 
-      <div className="mt-16 grid gap-6 md:grid-cols-2">
-        <Reveal>
-          <div className="image-frame aspect-[4/3] rounded-image" style={{ background: project.tint }}>
-            <img src={project.cover} alt="" className="size-full object-cover" style={{ transform: 'scale(1.6)', transformOrigin: '30% 40%' }} />
-          </div>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="image-frame aspect-[4/3] rounded-image" style={{ background: project.tint }}>
-            <img src={project.cover} alt="" className="size-full object-cover" style={{ transform: 'scale(2.2)', transformOrigin: '70% 65%' }} />
-          </div>
-        </Reveal>
-      </div>
-
       <Link to={`/work/${next.slug}`} className="group mt-32 block border-t border-line pt-10">
         <p className="text-[14px] text-muted">Next project</p>
         <div className="mt-3 flex items-end justify-between gap-6">

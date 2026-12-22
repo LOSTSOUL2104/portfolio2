@@ -1,37 +1,39 @@
-# Portfolio
+# Priyansh Arora — Portfolio
 
-A personal site for a designer or developer: a counted preloader, an
-oversized name, a services marquee, a selected-work grid with parallax and a
-cursor-following label, an about teaser, an expanding services list, rotating
-testimonials and a contact section with a working form. Each project has a
-case-study page with a next-project link, and there is a full about page.
+Personal portfolio for **Priyansh Arora**, Reporting Analyst at EXL Analytics and Computer Science graduate from Chitkara University.
 
-## Run it
+**Live site:** https://priyansh-portfolio-ruby.vercel.app
 
-```sh
-bun install
-bun run dev        # http://localhost:5173
-bun run build      # dist/client (assets) + dist/portfolio/index.js (Worker)
+## Highlights
+- **PulseCSV case study** (`/work/pulsecsv`): links to the live CSV analytics app (`https://pulse-csv.vercel.app`) and syncs the latest commit message and date directly from GitHub (`LOSTSOUL2104/pulseCSV`).
+- **Interactive 3D iPhone showcase** (`/work/iphone-3d`): lazy-loaded Three.js viewer using the original Draco-compressed GLB model (`public/models/iphone.glb`), self-hosted Draco decoder (`public/draco/`), four Titanium finishes, size toggle, and orbit controls.
+- **Contact API** (`api/contact.ts`): validates input with a 16 KB body limit and forwards messages via Resend when `RESEND_API_KEY` is configured in Vercel Environment Variables (otherwise runs in demo mode without claiming delivery).
+
+## Stack
+- React 19, TypeScript, Vite, Tailwind CSS v4, Motion, React Router, Three.js
+- Vercel Functions (`api/health.ts`, `api/contact.ts`)
+
+## Run locally
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run typecheck  # tsc --noEmit
+npm test           # runs API handler tests
+npm run build      # outputs dist/
 ```
 
-## Make it yours
+## Contact form setup (Vercel)
+To send real emails from the footer form:
+1. Create an API key on [Resend](https://resend.com).
+2. In Vercel → Project Settings → Environment Variables, add:
+   - `RESEND_API_KEY`
+   - `CONTACT_TO_EMAIL` *(optional; defaults to `godinvoker0221@gmail.com`)*
+   - `CONTACT_FROM_EMAIL` *(optional; defaults to Resend's `onboarding@resend.dev`)*
+3. Redeploy.
 
-- `src/data/site.ts` is the whole site: your name, role, location, socials,
-  projects, services, testimonials and experience. Images live in
-  `public/images`; each project has one cover and the case-study page crops it
-  for detail shots until you add more.
-- `src/app/pages/*` are the three pages; `src/app/components/motion.tsx` holds
-  the reusable animation pieces (masked line reveals, parallax, magnetic
-  buttons, the rotating badge).
-- `src/styles.css` holds the tokens: a paper canvas, ink text, one electric
-  accent, Bricolage Grotesque for display type. Everything rounded is a
-  squircle via `corner-shape`; true circles use `.round`.
-- `src/worker/index.ts` receives the contact form at `/api/contact`. Forward
-  it to your inbox with an email API (key in Sites → Secrets) or save it to D1.
-
-Motion respects `prefers-reduced-motion`, and the preloader runs once per tab.
-
-## Deploy with Freebuff Sites
-
-`deploy.json` points at the build output. After `bun run build`, deploy with
-the `sites_deploy` tool from this directory.
+## Structure
+- `src/data/site.ts` — profile details, projects, skills, certifications, experience, education, and leadership
+- `src/app/pages/` — `Home`, `About`, and `Work` case-study pages
+- `src/app/components/` — navigation, footer, project cards, motion primitives, preloader, and lazy-loaded `IphoneViewer`
+- `api/` — Vercel Functions (`/api/health`, `/api/contact`)
+- `public/images/`, `public/models/`, `public/draco/` — optimized WebP artwork, GLB model, and self-hosted Draco decoder

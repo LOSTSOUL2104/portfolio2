@@ -22,6 +22,7 @@ export async function POST(request: Request) {
     body = null
   }
 
+  const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 120) : ''
   if (typeof body?.email !== 'string' || !EMAIL_RE.test(body.email)) {
     return Response.json({ error: 'Enter a valid email address.' }, { status: 400 })
   }
@@ -29,7 +30,34 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Write a few words about the project.' }, { status: 400 })
   }
 
-  // Forward to your inbox with an email API (key in Vercel Environment
-  // Variables) or store in a database; for now it validates and acknowledges.
-  return Response.json({ ok: true, demo: true })
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
+  const apiKey = env.RESEND_API_KEY
+  if (!apiKey) {
+    return Response.json({ ok: true, demo: true })
+  }
+
+  const toEmail = env.CONTACT_TO_EMAIL || 'godinvoker0221@gmail.com'
+  const fromEmail = env.CONTACT_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: [toEmail],
+      reply_to: body.email,
+      subject: `Portfolio inquiry from ${name || body.email}`,
+      text: `Name: ${name || 'Not provided'}\nEmail: ${body.email}\n\n${body.message.trim()}`,
+    }),
+  })
+
+  if (!res.ok) {
+    console.error('Resend API error:', res.status)
+    return Response.json({ error: 'Could not send message right now. Please email directly.' }, { status: 502 })
+  }
+
+  return Response.json({ ok: true, demo: false })
 }
