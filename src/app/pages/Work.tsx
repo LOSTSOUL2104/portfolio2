@@ -1,10 +1,12 @@
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 
 import { bySlug, projects } from '../../data/site'
 import { Lines, Parallax, Reveal } from '../components/motion'
+
+const IphoneViewer = lazy(() => import('../components/IphoneViewer'))
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -79,7 +81,21 @@ export function Work() {
         className="mt-12 overflow-hidden rounded-[32px]"
         style={{ background: project.tint }}
       >
-        <Parallax src={project.cover} alt={project.title} className="aspect-[16/10] sm:aspect-[16/9]" strength={5} />
+        {project.slug === 'iphone-3d' ? (
+          <div className="h-[520px] sm:h-[620px]">
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center text-[14px] text-muted">
+                  Loading interactive 3D iPhone...
+                </div>
+              }
+            >
+              <IphoneViewer />
+            </Suspense>
+          </div>
+        ) : (
+          <Parallax src={project.cover} alt={project.title} className="aspect-[16/10] sm:aspect-[16/9]" strength={5} />
+        )}
       </motion.div>
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[320px_1fr] lg:gap-24">

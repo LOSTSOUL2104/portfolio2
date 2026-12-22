@@ -13,12 +13,14 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
+    "@types/three": "^0.188.0",
     "hono": "^4.13.0",
     "lucide-react": "^1.60.0",
     "motion": "^14.4.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "^8.5.0"
+    "react-router": "^8.5.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.64.0",
